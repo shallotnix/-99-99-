@@ -1,24 +1,98 @@
-# Compiled class file
-*.class
+import java.awt.BorderLayout
+import java.awt.FlowLayout
+import java.awt.Font
+import java.awt.Toolkit
+import java.awt.event.ActionEvent
+import java.awt.event.ActionListener
+import javax.swing.*
 
-# Log file
-*.log
+object Main {
+    var seconds: Int = 0
+    var isWork: Boolean = true
 
-# BlueJ files
-*.ctxt
+    @kotlin.jvm.JvmStatic
+    fun main(args: Array<String>) {
+        try {
+            UIManager.setLookAndFeel(
+                UIManager.getSystemLookAndFeelClassName()
+            )
+        } catch (e: Exception) {
+        }
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+        val frame = JFrame("shallot time")
+        frame.setSize(350, 250)
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)
+        frame.setLayout(BorderLayout(10, 10))
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+        val stateLabel = JLabel("كمل شغلك", SwingConstants.CENTER)
+        stateLabel.setFont(Font("Tahoma", Font.BOLD, 18))
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+        val timeLabel = JLabel("00:00", SwingConstants.CENTER)
+        timeLabel.setFont(Font("Tahoma", Font.BOLD, 32))
+
+        val startStopButton = JButton("الان؟!!!!")
+        val resetButton = JButton("إعادة ")
+
+        val buttonPanel = JPanel(FlowLayout())
+        buttonPanel.add(startStopButton)
+        buttonPanel.add(resetButton)
+
+        frame.add(stateLabel, BorderLayout.NORTH)
+        frame.add(timeLabel, BorderLayout.CENTER)
+        frame.add(buttonPanel, BorderLayout.SOUTH)
+
+
+        val timer = Timer(1000, ActionListener { e: ActionEvent? ->
+            seconds++
+            val remaining: Int
+            if (isWork) {
+                remaining = 1200 - seconds
+                stateLabel.setText("كمل شغلك")
+                if (remaining <= 0) {
+                    Toolkit.getDefaultToolkit().beep()
+                    isWork = false
+                    seconds = 0
+                }
+            } else {
+                remaining = 20 - seconds
+                stateLabel.setText("ابعد عن شاشة وانظر لي شيءبعيد")
+                if (remaining <= 0) {
+                    Toolkit.getDefaultToolkit().beep()
+                    isWork = true
+                    seconds = 0
+                }
+            }
+
+            val min = remaining / 60
+            val sec = remaining % 60
+            timeLabel.setText(
+                String.format("%02d:%02d", min, sec)
+            )
+        })
+
+
+        startStopButton.addActionListener(ActionListener { e: ActionEvent? ->
+            if (timer.isRunning()) {
+                timer.stop()
+                startStopButton.setText("ابدأ")
+            } else {
+                timer.start()
+                startStopButton.setText("إيقاف")
+            }
+        })
+
+
+        resetButton.addActionListener(ActionListener { e: ActionEvent? ->
+            timer.stop()
+            seconds = 0
+            isWork = true
+            stateLabel.setText("وضع العمل")
+            timeLabel.setText("20:00")
+            startStopButton.setText("ابدأ")
+        })
+
+        timeLabel.setText("20:00")
+        frame.setLocationRelativeTo(null)
+        frame.setVisible(true)
+    }
+}
